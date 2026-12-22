@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DiscountError } from "../src/discounts.ts";
 import { computeInvoice, InvoiceError, type InvoiceLine } from "../src/invoice.ts";
 
 const book: InvoiceLine = { sku: "BOOK", quantity: 2, unitPrice: 4999, vatRate: 0.05 };
@@ -25,6 +26,18 @@ describe("computeInvoice", () => {
   it("caps a fixed discount at the subtotal", () => {
     const cheap: InvoiceLine = { sku: "PEN", quantity: 1, unitPrice: 500, vatRate: 0.23 };
     expect(computeInvoice([cheap], "MINUS20")).toMatchObject({ discount: 500, net: 0, vat: 0, total: 0 });
+  });
+
+  it("applies a discount code whatever its letter case", () => {
+    expect(computeInvoice([book, laptop], "save10")).toEqual(computeInvoice([book, laptop], "SAVE10"));
+  });
+
+  it("applies a discount code with surrounding whitespace", () => {
+    expect(computeInvoice([book, laptop], " Save10 ")).toEqual(computeInvoice([book, laptop], "SAVE10"));
+  });
+
+  it("still rejects an unknown discount code", () => {
+    expect(() => computeInvoice([book, laptop], "SAVE99")).toThrow(DiscountError);
   });
 
   it("rejects an empty invoice", () => {
