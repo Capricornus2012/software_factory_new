@@ -9,6 +9,18 @@ describe("lookupDiscount", () => {
   it("rejects an unknown code", () => {
     expect(() => lookupDiscount("FREE")).toThrow(DiscountError);
   });
+
+  it("matches a code regardless of letter case", () => {
+    expect(lookupDiscount("minus20")).toEqual(lookupDiscount("MINUS20"));
+  });
+
+  it("ignores whitespace around a code", () => {
+    expect(lookupDiscount(" Save10 ")).toEqual(lookupDiscount("SAVE10"));
+  });
+
+  it("keeps whitespace inside a code significant", () => {
+    expect(() => lookupDiscount("SAVE 10")).toThrow(DiscountError);
+  });
 });
 
 describe("discountAmount", () => {
